@@ -1,7 +1,7 @@
 local M = {}
 
 local TITLE_H = 26
-local BORDER_W = 2
+local BORDER_W = 1
 local SETTINGS_PATH = (os.getenv("HOME") or "") .. "/.config/nswm/settings.json"
 local move_state = nil
 

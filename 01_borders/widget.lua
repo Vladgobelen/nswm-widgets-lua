@@ -1,6 +1,6 @@
 local M = {}
 
-local BORDER = 2
+local BORDER = 1
 local MIN_W = 200
 local MIN_H = 120
 local resize_state = nil
