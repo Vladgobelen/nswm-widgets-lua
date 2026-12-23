@@ -1,6 +1,6 @@
 local M = {}
 
-local BORDER = 5
+local BORDER = 2
 local MIN_W = 200
 local MIN_H = 120
 local resize_state = nil
@@ -69,7 +69,7 @@ function M.render_window(win)
 
     local col = win.focused and 0xFF5A8DEE or 0xFF3A3D4A
     local w, h = win.w, win.h
-    local c = 10
+    local c = 8
 
     local function zone(x, y, zw, zh, edge)
         return field {
@@ -108,10 +108,14 @@ function M.render_window(win)
             zone(c, h - BORDER, math.max(1, w - 2 * c), BORDER, "bottom"),
             zone(0, c, BORDER, math.max(1, h - 2 * c), "left"),
             zone(w - BORDER, c, BORDER, math.max(1, h - 2 * c), "right"),
-            zone(0, 0, c, c, "top_left"),
-            zone(w - c, 0, c, c, "top_right"),
-            zone(0, h - c, c, c, "bottom_left"),
-            zone(w - c, h - c, c, c, "bottom_right"),
+            zone(0, 0, c, BORDER, "top_left"),
+            zone(0, 0, BORDER, c, "top_left"),
+            zone(w - c, 0, c, BORDER, "top_right"),
+            zone(w - BORDER, 0, BORDER, c, "top_right"),
+            zone(0, h - BORDER, c, BORDER, "bottom_left"),
+            zone(0, h - c, BORDER, c, "bottom_left"),
+            zone(w - c, h - BORDER, c, BORDER, "bottom_right"),
+            zone(w - BORDER, h - c, BORDER, c, "bottom_right"),
         }
     }
 end

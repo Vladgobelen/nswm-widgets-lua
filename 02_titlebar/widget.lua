@@ -1,7 +1,23 @@
 local M = {}
 
-local TITLE_H = 28
+local TITLE_H = 26
+local BORDER_W = 2
+local SETTINGS_PATH = (os.getenv("HOME") or "") .. "/.config/nswm/settings.json"
 local move_state = nil
+
+local function get_buttons_side()
+    local f = io.open(SETTINGS_PATH, "r")
+    if not f then
+        return "left"
+    end
+    local content = f:read("*a") or ""
+    f:close()
+    local side = content:match('"buttons_side"%s*:%s*"([^"]+)"')
+    if side == "right" then
+        return "right"
+    end
+    return "left"
+end
 
 local function find_win(id)
     for _, w in ipairs(wm:windows()) do
@@ -44,40 +60,76 @@ function M.render_window(win)
     if win.fullscreen or win.borderless then
         return nil
     end
-    local side = win.maximized and 0 or 5
-    local bar_w = math.max(1, win.w - side * 2)
+
+    local side_pad = win.maximized and 0 or BORDER_W
+    local bar_w = math.max(1, win.w - side_pad * 2)
     local bar_bg = win.focused and 0xFF323644 or 0xFF262832
     local txt_col = win.focused and 0xFFFFFFFF or 0xFFB0B0B8
 
     local btn_w = 22
-    local btn_h = 20
+    local btn_h = 18
     local btn_y = math.floor((TITLE_H - btn_h) / 2)
+    local buttons_side = get_buttons_side()
 
-    local function btn(offset_idx, label, hover_col, action)
-        return field {
-            x = bar_w - (btn_w + 4) * offset_idx - 4,
-            y = btn_y,
-            w = btn_w,
-            h = btn_h,
-            bg = 0xFF3C4050,
-            bg_hover = hover_col,
-            text = label,
-            text_color = 0xFFFFFFFF,
-            radius = 4,
-            on_press = action
+    local children
+    local text_pad
+
+    if buttons_side == "left" then
+        local function btn_left(slot_idx, label, hover_col, action)
+            return field {
+                x = 6 + (btn_w + 4) * (slot_idx - 1),
+                y = btn_y,
+                w = btn_w,
+                h = btn_h,
+                bg = 0xFF3C4050,
+                bg_hover = hover_col,
+                text = label,
+                text_color = 0xFFFFFFFF,
+                radius = 4,
+                on_press = action
+            }
+        end
+
+        children = {
+            btn_left(1, "×", 0xFFC04040, function() wm:close(win.id) end),
+            btn_left(2, "□", 0xFF52586E, function() wm:toggle_maximize(win.id) end),
+            btn_left(3, "_", 0xFF52586E, function() wm:minimize(win.id) end),
         }
+        text_pad = 6 + (btn_w + 4) * 3 + 6
+    else
+        local function btn_right(offset_idx, label, hover_col, action)
+            return field {
+                x = bar_w - (btn_w + 4) * offset_idx - 4,
+                y = btn_y,
+                w = btn_w,
+                h = btn_h,
+                bg = 0xFF3C4050,
+                bg_hover = hover_col,
+                text = label,
+                text_color = 0xFFFFFFFF,
+                radius = 4,
+                on_press = action
+            }
+        end
+
+        children = {
+            btn_right(3, "_", 0xFF52586E, function() wm:minimize(win.id) end),
+            btn_right(2, "□", 0xFF52586E, function() wm:toggle_maximize(win.id) end),
+            btn_right(1, "×", 0xFFC04040, function() wm:close(win.id) end),
+        }
+        text_pad = 8
     end
 
     return field {
-        x = side,
-        y = side,
+        x = side_pad,
+        y = side_pad,
         w = bar_w,
         h = TITLE_H,
         bg = bar_bg,
         text = win.title,
         text_color = txt_col,
         text_size = 12,
-        text_padding = 8,
+        text_padding = text_pad,
         on_press = function()
             local cur = find_win(win.id) or win
             if cur.maximized or cur.fullscreen then return end
@@ -97,11 +149,7 @@ function M.render_window(win)
             local cx, cy = wm:cursor_pos()
             wm:emit("open_window_menu", win.id, cx, cy)
         end,
-        children = {
-            btn(3, "_", 0xFF52586E, function() wm:minimize(win.id) end),
-            btn(2, "□", 0xFF52586E, function() wm:toggle_maximize(win.id) end),
-            btn(1, "×", 0xFFC04040, function() wm:close(win.id) end),
-        }
+        children = children
     }
 end
 

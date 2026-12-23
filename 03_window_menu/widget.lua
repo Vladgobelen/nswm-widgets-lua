@@ -55,6 +55,12 @@ function M.on_event(name, win_id, rx, ry)
                 wm:emit("open_window_settings", win.id)
             end
         },
+        {
+            label = "Настройки WM...",
+            on_click = function()
+                wm:emit("open_wm_settings", win.id)
+            end
+        },
         { separator = true },
         {
             label = "Закрыть",
