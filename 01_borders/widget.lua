@@ -67,7 +67,11 @@ function M.render_window(win)
         return nil
     end
 
-    local col = win.focused and 0xFF5A8DEE or 0xFF3A3D4A
+    local th = wm:theme() or {}
+    local col_active = th.accent or 0xFF5A8DEE
+    local col_inactive = th.border or 0xFF3A3D4A
+    local col = win.focused and col_active or col_inactive
+
     local w, h = win.w, win.h
     local c = 8
 

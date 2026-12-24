@@ -34,20 +34,28 @@ end
 
 local function render_wm_settings()
     local cfg = load_settings()
+    local th = wm:theme() or {}
+    local bg_main = th.panel_bg or 0xFF242630
+    local bg_header = th.titlebar_active or 0xFF2E3240
+    local fg_main = th.panel_fg or 0xFFFFFFFF
+    local btn_bg = th.button_bg or 0xFF323542
+    local btn_hover = th.button_hover or 0xFF4A6FA8
+    local accent = th.accent or 0xFF3E6098
+
     local w, h = 380, 220
 
     local function radio_btn(y, label, selected, on_select)
         local mark = selected and "( ● )" or "(     )"
-        local col = selected and 0xFF3E6098 or 0xFF323542
+        local col = selected and accent or btn_bg
         return field {
             x = 16,
             y = y,
             w = w - 32,
             h = 32,
             bg = col,
-            bg_hover = 0xFF4A6FA8,
+            bg_hover = btn_hover,
             text = mark .. "   " .. label,
-            text_color = 0xFFFFFFFF,
+            text_color = fg_main,
             radius = 5,
             on_click = function()
                 on_select()
@@ -62,16 +70,16 @@ local function render_wm_settings()
         y = 0,
         w = w,
         h = h,
-        bg = 0xFF242630,
+        bg = bg_main,
         children = {
             field {
                 x = 0,
                 y = 0,
                 w = w,
                 h = 34,
-                bg = 0xFF2E3240,
+                bg = bg_header,
                 text = "Настройки оконного менеджера (nswm)",
-                text_color = 0xFFFFFFFF,
+                text_color = fg_main,
                 text_size = 13,
                 text_padding = 9,
             },
@@ -81,7 +89,7 @@ local function render_wm_settings()
                 w = w - 32,
                 h = 22,
                 text = "Расположение кнопок в заголовке окна:",
-                text_color = 0xFFB0B4C4,
+                text_color = fg_main,
                 text_size = 12,
                 text_padding = 2,
             },
@@ -101,7 +109,7 @@ local function render_wm_settings()
                 bg = 0xFF703838,
                 bg_hover = 0xFF964848,
                 text = "Закрыть",
-                text_color = 0xFFFFFFFF,
+                text_color = fg_main,
                 radius = 5,
                 on_click = function()
                     wm:close_dialog(DIALOG_NAME)

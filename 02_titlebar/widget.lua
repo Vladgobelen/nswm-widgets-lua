@@ -61,10 +61,18 @@ function M.render_window(win)
         return nil
     end
 
+    local th = wm:theme() or {}
+    local active_bg = th.titlebar_active or 0xFF323644
+    local inactive_bg = th.titlebar_inactive or 0xFF262832
+    local fg_active = th.panel_fg or 0xFFFFFFFF
+    local fg_inactive = th.panel_fg or 0xFFB0B0B8
+    local btn_bg = th.button_bg or 0xFF3C4050
+    local btn_hover = th.button_hover or 0xFF52586E
+
     local side_pad = win.maximized and 0 or BORDER_W
     local bar_w = math.max(1, win.w - side_pad * 2)
-    local bar_bg = win.focused and 0xFF323644 or 0xFF262832
-    local txt_col = win.focused and 0xFFFFFFFF or 0xFFB0B0B8
+    local bar_bg = win.focused and active_bg or inactive_bg
+    local txt_col = win.focused and fg_active or fg_inactive
 
     local btn_w = 22
     local btn_h = 18
@@ -81,10 +89,10 @@ function M.render_window(win)
                 y = btn_y,
                 w = btn_w,
                 h = btn_h,
-                bg = 0xFF3C4050,
+                bg = btn_bg,
                 bg_hover = hover_col,
                 text = label,
-                text_color = 0xFFFFFFFF,
+                text_color = fg_active,
                 radius = 4,
                 on_press = action
             }
@@ -92,8 +100,8 @@ function M.render_window(win)
 
         children = {
             btn_left(1, "×", 0xFFC04040, function() wm:close(win.id) end),
-            btn_left(2, "□", 0xFF52586E, function() wm:toggle_maximize(win.id) end),
-            btn_left(3, "_", 0xFF52586E, function() wm:minimize(win.id) end),
+            btn_left(2, "□", btn_hover, function() wm:toggle_maximize(win.id) end),
+            btn_left(3, "_", btn_hover, function() wm:minimize(win.id) end),
         }
         text_pad = 6 + (btn_w + 4) * 3 + 6
     else
@@ -103,18 +111,18 @@ function M.render_window(win)
                 y = btn_y,
                 w = btn_w,
                 h = btn_h,
-                bg = 0xFF3C4050,
+                bg = btn_bg,
                 bg_hover = hover_col,
                 text = label,
-                text_color = 0xFFFFFFFF,
+                text_color = fg_active,
                 radius = 4,
                 on_press = action
             }
         end
 
         children = {
-            btn_right(3, "_", 0xFF52586E, function() wm:minimize(win.id) end),
-            btn_right(2, "□", 0xFF52586E, function() wm:toggle_maximize(win.id) end),
+            btn_right(3, "_", btn_hover, function() wm:minimize(win.id) end),
+            btn_right(2, "□", btn_hover, function() wm:toggle_maximize(win.id) end),
             btn_right(1, "×", 0xFFC04040, function() wm:close(win.id) end),
         }
         text_pad = 8

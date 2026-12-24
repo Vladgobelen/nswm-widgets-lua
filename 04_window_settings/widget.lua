@@ -18,21 +18,29 @@ local function render_settings(win_id)
         return
     end
 
+    local th = wm:theme() or {}
+    local bg_main = th.panel_bg or 0xFF242630
+    local bg_header = th.titlebar_active or 0xFF2E3240
+    local fg_main = th.panel_fg or 0xFFFFFFFF
+    local btn_bg = th.button_bg or 0xFF323542
+    local btn_hover = th.button_hover or 0xFF4A6FA8
+    local accent = th.accent or 0xFF3E6098
+
     local rule = wm:get_rule(win.id)
     local w, h = 420, 350
 
     local function checkbox(y, label, checked, on_toggle)
         local mark = checked and "[ ✓ ]" or "[     ]"
-        local col = checked and 0xFF3E6098 or 0xFF323542
+        local col = checked and accent or btn_bg
         return field {
             x = 16,
             y = y,
             w = w - 32,
             h = 30,
             bg = col,
-            bg_hover = 0xFF4A6FA8,
+            bg_hover = btn_hover,
             text = mark .. "   " .. label,
-            text_color = 0xFFFFFFFF,
+            text_color = fg_main,
             radius = 5,
             on_click = function()
                 on_toggle()
@@ -50,7 +58,7 @@ local function render_settings(win_id)
             bg = bg,
             bg_hover = hover,
             text = label,
-            text_color = 0xFFFFFFFF,
+            text_color = fg_main,
             radius = 5,
             on_click = cb
         }
@@ -64,16 +72,16 @@ local function render_settings(win_id)
         y = 0,
         w = w,
         h = h,
-        bg = 0xFF242630,
+        bg = bg_main,
         children = {
             field {
                 x = 0,
                 y = 0,
                 w = w,
                 h = 34,
-                bg = 0xFF2E3240,
+                bg = bg_header,
                 text = "Особые параметры: " .. app_label,
-                text_color = 0xFFFFFFFF,
+                text_color = fg_main,
                 text_size = 13,
                 text_padding = 9,
             },
@@ -83,7 +91,7 @@ local function render_settings(win_id)
                 w = w - 32,
                 h = 22,
                 text = "Приложение: " .. (rule.app_key ~= "" and rule.app_key or app_label),
-                text_color = 0xFFB0B4C4,
+                text_color = fg_main,
                 text_size = 11,
                 text_padding = 2,
             },
@@ -93,7 +101,7 @@ local function render_settings(win_id)
                 w = w - 32,
                 h = 22,
                 text = geom_info,
-                text_color = 0xFF90C0FF,
+                text_color = accent,
                 text_size = 11,
                 text_padding = 2,
             },
@@ -111,11 +119,11 @@ local function render_settings(win_id)
                 wm:set_rule(win.id, "above", not win.above)
             end),
 
-            action_btn(16, 264, 188, "Сбросить и центрировать", 0xFF3C4050, 0xFF52586E, function()
+            action_btn(16, 264, 188, "Сбросить и центрировать", btn_bg, btn_hover, function()
                 wm:reset_rule(win.id)
                 render_settings(win.id)
             end),
-            action_btn(214, 264, 190, "Сохранить позицию", 0xFF355E48, 0xFF447A5E, function()
+            action_btn(214, 264, 190, "Сохранить позицию", btn_bg, btn_hover, function()
                 wm:save_geometry(win.id)
                 render_settings(win.id)
             end),
