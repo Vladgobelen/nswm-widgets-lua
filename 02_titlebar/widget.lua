@@ -93,6 +93,9 @@ function M.render_window(win)
                 bg_hover = hover_col,
                 text = label,
                 text_color = fg_active,
+                text_size = 12,
+                text_anchor = "center",
+                text_one_line = true,
                 radius = 4,
                 on_press = action
             }
@@ -115,6 +118,9 @@ function M.render_window(win)
                 bg_hover = hover_col,
                 text = label,
                 text_color = fg_active,
+                text_size = 12,
+                text_anchor = "center",
+                text_one_line = true,
                 radius = 4,
                 on_press = action
             }
