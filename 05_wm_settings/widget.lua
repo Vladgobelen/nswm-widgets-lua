@@ -27,8 +27,8 @@ local function save_settings(cfg)
 end
 
 local function refresh_all_windows()
-    for _, w in ipairs(wm:windows()) do
-        wm:move_resize(w.id, w.x, w.y, w.w, w.h)
+    for _, w in ipairs(wm:windows() or {}) do
+        wm:refresh_decorations(w.id)
     end
 end
 
@@ -59,6 +59,7 @@ local function render_wm_settings()
             radius = 5,
             on_click = function()
                 on_select()
+                wm:emit("wm_settings_changed", cfg.buttons_side)
                 refresh_all_windows()
                 render_wm_settings()
             end
@@ -66,8 +67,6 @@ local function render_wm_settings()
     end
 
     wm:open_dialog(DIALOG_NAME, field {
-        x = 0,
-        y = 0,
         w = w,
         h = h,
         bg = bg_main,
@@ -106,9 +105,10 @@ local function render_wm_settings()
                 y = h - 42,
                 w = 100,
                 h = 32,
-                bg = 0xFF703838,
-                bg_hover = 0xFF964848,
+                bg = btn_bg,
+                bg_hover = btn_hover,
                 text = "Закрыть",
+                text_anchor = "center",
                 text_color = fg_main,
                 radius = 5,
                 on_click = function()

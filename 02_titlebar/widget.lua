@@ -4,19 +4,22 @@ local TITLE_H = 26
 local BORDER_W = 1
 local SETTINGS_PATH = (os.getenv("HOME") or "") .. "/.config/nswm/settings.json"
 local move_state = nil
+local cached_side = nil
 
 local function get_buttons_side()
+    if cached_side then
+        return cached_side
+    end
     local f = io.open(SETTINGS_PATH, "r")
     if not f then
-        return "left"
+        cached_side = "left"
+        return cached_side
     end
     local content = f:read("*a") or ""
     f:close()
     local side = content:match('"buttons_side"%s*:%s*"([^"]+)"')
-    if side == "right" then
-        return "right"
-    end
-    return "left"
+    cached_side = (side == "right") and "right" or "left"
+    return cached_side
 end
 
 local function find_win(id)
@@ -26,6 +29,16 @@ local function find_win(id)
         end
     end
     return nil
+end
+
+function M.on_event(name, side)
+    if name == "wm_settings_changed" then
+        if side == "right" or side == "left" then
+            cached_side = side
+        else
+            cached_side = nil
+        end
+    end
 end
 
 function M.on_window_open(win)
