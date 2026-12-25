@@ -1,5 +1,12 @@
 local M = {}
 
+if wm and wm.bind_hotkeys then
+    wm:bind_hotkeys({
+        window_menu = "Alt+F3",
+        close_active = "Alt+F4",
+    })
+end
+
 local function find_win(id)
     for _, w in ipairs(wm:windows()) do
         if w.id == id then
@@ -9,12 +16,16 @@ local function find_win(id)
     return nil
 end
 
-function M.on_event(name, win_id, rx, ry)
-    if name ~= "open_window_menu" then
-        return
+local function focused_win()
+    for _, w in ipairs(wm:windows() or {}) do
+        if w.focused then
+            return w
+        end
     end
+    return nil
+end
 
-    local win = find_win(win_id)
+local function show_menu_for_win(win, rx, ry)
     if not win then
         return
     end
@@ -70,6 +81,35 @@ function M.on_event(name, win_id, rx, ry)
             end
         },
     })
+end
+
+function M.on_hotkey(name)
+    if name == "window_menu" then
+        local win = focused_win()
+        if not win then
+            return false
+        end
+        local pad = win.padding or { left = 0, top = 0 }
+        local rx = win.x + math.max(8, pad.left + 8)
+        local ry = win.y + math.max(8, pad.top)
+        show_menu_for_win(win, rx, ry)
+        return true
+    elseif name == "close_active" then
+        local win = focused_win()
+        if not win then
+            return false
+        end
+        wm:close(win.id)
+        return true
+    end
+    return false
+end
+
+function M.on_event(name, win_id, rx, ry)
+    if name ~= "open_window_menu" then
+        return
+    end
+    show_menu_for_win(find_win(win_id), rx, ry)
 end
 
 return M

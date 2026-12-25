@@ -1,5 +1,12 @@
 local M = {}
 
+if wm and wm.bind_hotkeys then
+    wm:bind_hotkeys({
+        alt_tab = "Alt+Tab",
+        alt_shift_tab = "Alt+Shift+Tab",
+    })
+end
+
 local active = false
 local list = {}
 local idx = 1
@@ -21,11 +28,6 @@ local PANEL_CACHE = HOME .. "/.config/nspanel/icons_cache"
 local CUSTOM_ICONS_FILE = HOME .. "/.config/nspanel/widgets/window_list/custom_icons.json"
 
 local custom_icons_cache = nil
-
-local function log(msg)
-    io.stderr:write("[COLOR-TRACE:LUA] " .. tostring(msg) .. "\n")
-    io.stderr:flush()
-end
 
 local function is_dark_color(argb)
     if type(argb) ~= "number" then
@@ -176,17 +178,6 @@ local function render_switcher()
     local hover_row_bg = shift_color(panel_bg, dark_panel and 34 or -30)
     local accent_bg = th.accent or 0xFF2A6AD0
 
-    log(string.format(
-        "theme: use_kde=%s panel_bg=0x%08x dark=%s normal_row=0x%08x accent=0x%08x fg_norm=0x%08x fg_acc=0x%08x",
-        tostring(th.use_kde),
-        panel_bg & 0xFFFFFFFF,
-        tostring(dark_panel),
-        normal_row_bg & 0xFFFFFFFF,
-        accent_bg & 0xFFFFFFFF,
-        contrast_fg(normal_row_bg) & 0xFFFFFFFF,
-        contrast_fg(accent_bg) & 0xFFFFFFFF
-    ))
-
     local row_h = 38
     local icon_sz = 24
     local pad = 8
@@ -301,6 +292,7 @@ local function render_switcher()
         border_color = th.border or 0xFF505050,
         border_width = 1,
         radius = 6,
+        close_on_outside_click = false,
         children = children,
     })
 end
