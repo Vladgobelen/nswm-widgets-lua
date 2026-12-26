@@ -292,6 +292,7 @@ local function render_switcher()
         border_color = th.border or 0xFF505050,
         border_width = 1,
         radius = 6,
+        grab_keyboard = false,
         close_on_outside_click = false,
         children = children,
     })
