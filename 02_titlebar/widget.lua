@@ -117,7 +117,7 @@ function M.render_window(win)
         children = {
             btn_left(1, "×", 0xFFC04040, function() wm:close(win.id) end),
             btn_left(2, "□", btn_hover, function() wm:toggle_maximize(win.id) end),
-            btn_left(3, "_", btn_hover, function() wm:minimize(win.id) end),
+            btn_left(3, "–", btn_hover, function() wm:minimize(win.id) end),
         }
         text_pad = 6 + (btn_w + 4) * 3 + 6
     else
@@ -140,7 +140,7 @@ function M.render_window(win)
         end
 
         children = {
-            btn_right(3, "_", btn_hover, function() wm:minimize(win.id) end),
+            btn_right(3, "–", btn_hover, function() wm:minimize(win.id) end),
             btn_right(2, "□", btn_hover, function() wm:toggle_maximize(win.id) end),
             btn_right(1, "×", 0xFFC04040, function() wm:close(win.id) end),
         }
