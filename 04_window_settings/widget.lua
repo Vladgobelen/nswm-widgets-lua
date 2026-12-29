@@ -178,7 +178,7 @@ local function render_settings(win_id)
         w = w,
         h = 34,
         bg = bg_header,
-        text = "Особые параметры KWin: " .. app_label,
+        text = "Особые параметры nswm: " .. app_label,
         text_color = fg_main,
         text_size = 13,
         text_padding = 9,
